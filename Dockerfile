@@ -54,7 +54,7 @@ RUN git clone https://github.com/Dav1dde/glad.git && \
   cd glad && \
   mkdir -p build && \
   cd build && \
-  cmake .. && \
+  cmake ../cmake && \
   make -j$(nproc)
 
 # fetch & build lz4
@@ -101,65 +101,66 @@ COPY Template ./Template
 COPY Util ./Util
 COPY fonts ./fonts
 
-# Build HeavenClient
-RUN mkdir build && \
-  cd build && \
-  cmake .. && \
-  make -j$(nproc)
+# # Build HeavenClient
+# RUN mkdir build && \
+#   cd build && \
+#   cmake .. && \
+#   make -j$(nproc)
 
 
-# Move HeavenClient into distinct folder
-WORKDIR /HeavenClient
-RUN mv /tmp/HeavenClient/build/HeavenClient ./ && \
-  mv /tmp/HeavenClient/fonts ./ && \
-  mv /tmp/HeavenClient/Icon.* ./
+# # Move HeavenClient into distinct folder
+# WORKDIR /HeavenClient
+# RUN mv /tmp/HeavenClient/build/HeavenClient ./ && \
+#   mv /tmp/HeavenClient/fonts ./ && \
+#   mv /tmp/HeavenClient/Icon.* ./
 
 
-################################################################################
-# merge
-################################################################################
-FROM dorowu/ubuntu-desktop-lxde-vnc:bionic
+# ################################################################################
+# # merge
+# ################################################################################
+# FROM dorowu/ubuntu-desktop-lxde-vnc:bionic
 
-LABEL maintainer="zeeshan sarwar <dev.786zshan@gmail.com>"
+# LABEL maintainer="zeeshan sarwar <dev.786zshan@gmail.com>"
 
-ENV DEBIAN_FRONTEND noninteractive
+# ENV DEBIAN_FRONTEND noninteractive
 
-RUN apt-get update && \
-  apt-get install -y \
-  libfreetype6 \
-  libx11-6 \
-  libopenal-dev libvorbis-dev libopusfile-dev
+# RUN apt-get update && \
+#   apt-get install -y \
+#   libfreetype6 \
+#   libx11-6 \
+#   libopenal-dev libvorbis-dev libopusfile-dev
 
-# Audio support for Mac (via pulseaudio)
-ENV PULSE_SERVER=host.docker.internal
-RUN apt-get install -y pulseaudio
+# # Audio support for Mac (via pulseaudio)
+# ENV PULSE_SERVER=host.docker.internal
+# RUN apt-get install -y pulseaudio
 
 
-# Copy HeavenClient + assets
-COPY --from=builder /HeavenClient/ /root/
+# # Copy HeavenClient + assets
+# COPY --from=builder /HeavenClient/ /root/
 
-# Copy libraries
-COPY --from=builder /tmp/HeavenClient/libs/alure/build/libalure2.so /usr/lib/x86_64-linux-gnu/libalure2.so
+# # Copy libraries
+# COPY --from=builder /tmp/HeavenClient/libs/alure/build/libalure2.so /usr/lib/x86_64-linux-gnu/libalure2.so
 
-# Set server IP
-RUN echo "ServerIP = host.docker.internal" >> /root/Settings
+# # Set server IP
+# RUN echo "ServerIP = host.docker.internal" >> /root/Settings
 
-# Create desktop executable for HeavenClient
-RUN mkdir -p /root/Desktop/
-RUN echo '#!/usr/bin/env xdg-open\n\
-[Desktop Entry]\n\
-Name=HeavenClient\n\
-Comment=Script to run HeavenClient binary\n\
-Exec=/root/HeavenClient\n\
-Icon=/root/Icon.png\n\
-Terminal=false\n\
-Type=Application'\
-> /root/Desktop/heavenclient.desktop
-RUN chmod +x /root/Desktop/heavenclient.desktop
+# # Create desktop executable for HeavenClient
+# RUN mkdir -p /root/Desktop/
+# RUN echo '#!/usr/bin/env xdg-open\n\
+# [Desktop Entry]\n\
+# Name=HeavenClient\n\
+# Comment=Script to run HeavenClient binary\n\
+# Exec=/root/HeavenClient\n\
+# Icon=/root/Icon.png\n\
+# Terminal=false\n\
+# Type=Application'\
+# > /root/Desktop/heavenclient.desktop
+# RUN chmod +x /root/Desktop/heavenclient.desktop
 
-# Set entrypoint for linknx.sh file
-COPY ./docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod +x /docker-entrypoint.sh
+# # Set entrypoint for linknx.sh file
+# COPY ./docker-entrypoint.sh /docker-entrypoint.sh
+# RUN chmod +x /docker-entrypoint.sh
 
-ENTRYPOINT ["/docker-entrypoint.sh"]
-CMD ["/startup.sh"]
+# ENTRYPOINT ["/docker-entrypoint.sh"]
+# CMD ["/startup.sh"]
+CMD ["tail", "-f", "/dev/null"]
